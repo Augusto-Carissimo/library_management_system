@@ -1,0 +1,66 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    depends_on:
+      database:
+        condition: service_healthy
+    tty: true
+    stdin_open: true
+    env_file: .env
+    environment:
+      RAILS_ENV: development
+      POSTGRES_HOST: database
+    volumes:
+      - ./api:/api
+      - bundler-store:/usr/local/bundle
+    ports:
+      - 3000:3000
+    networks:
+      - app-network
+
+  database:
+    image: postgres:16-alpine
+    restart: always
+    env_file: .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./api/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 5s
+      retries: 10
+    networks:
+      - app-network
+
+  app:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    image: react-client
+    command: sh -c "npm install && npm start"
+    ports:
+      - 4000:4000
+    working_dir: /app
+    volumes:
+      - ./app:/app
+      - client-node-modules:/app/node_modules
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  db_data:
+  bundler-store:
+  client-node-modules:
