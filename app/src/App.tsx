@@ -1,26 +1,42 @@
 import { useState } from 'react'
+import { AuthProvider, useAuth } from './contexts/AuthContext'
+import { LoginForm } from './components/LoginForm'
+import { RegisterForm } from './components/RegisterForm'
 import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+function AuthScreen() {
+  const [showRegister, setShowRegister] = useState(false)
+  const { user, loading, logout } = useAuth()
 
+  if (loading) {
+    return <p className="auth-loading">Loading…</p>
+  }
+
+  if (user) {
+    return (
+      <div className="auth-logged-in">
+        <h2>Welcome</h2>
+        <p>Logged in as <strong>{user.email}</strong></p>
+        <button type="button" onClick={logout}>Sign out</button>
+      </div>
+    )
+  }
+
+  return showRegister ? (
+    <RegisterForm onSwitchToLogin={() => setShowRegister(false)} />
+  ) : (
+    <LoginForm onSwitchToRegister={() => setShowRegister(true)} />
+  )
+}
+
+function App() {
   return (
-    <>
-      <div>
+    <AuthProvider>
+      <div className="app">
         <h1>Library Management System</h1>
+        <AuthScreen />
       </div>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        React + TypeScript + Vite
-      </p>
-    </>
+    </AuthProvider>
   )
 }
 

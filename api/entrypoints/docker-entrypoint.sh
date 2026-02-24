@@ -10,6 +10,11 @@ done
 
 >&2 echo "Postgres is up - continuing"
 
+if ! bundle check &>/dev/null; then
+  >&2 echo "Installing missing gems..."
+  bundle install
+fi
+
 if [ -f tmp/pids/server.pid ]; then
   rm tmp/pids/server.pid
 fi
