@@ -148,6 +148,9 @@ GEM
       racc (~> 1.4)
     orm_adapter (0.5.0)
     pg (1.5.4)
+    pg_search (2.3.7)
+      activerecord (>= 6.1)
+      activesupport (>= 6.1)
     psych (5.1.2)
       stringio
     puma (5.6.7)
@@ -249,6 +252,7 @@ DEPENDENCIES
   factory_bot_rails (~> 6.5)
   faker (~> 3.6)
   pg (~> 1.1)
+  pg_search
   puma (~> 5.0)
   rack-cors
   rails (~> 7.0.8)
