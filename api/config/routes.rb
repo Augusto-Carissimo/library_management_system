@@ -4,6 +4,11 @@ Rails.application.routes.draw do
   namespace :api do
     namespace :v1 do
       resources :books, only: %i[index show]
+      resources :borrowings, only: %i[index create] do
+        member do
+          patch :return_book
+        end
+      end
     end
   end
 
