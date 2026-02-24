@@ -3,7 +3,7 @@ Rails.application.routes.draw do
 
   namespace :api do
     namespace :v1 do
-      resources :books, only: %i[index show]
+      resources :books, only: %i[index show create update destroy]
       resources :borrowings, only: %i[index create] do
         member do
           patch :return_book
