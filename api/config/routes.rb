@@ -9,6 +9,7 @@ Rails.application.routes.draw do
           patch :return_book
         end
       end
+      resource :dashboard, only: [:show]
     end
   end
 

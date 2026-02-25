@@ -7,6 +7,10 @@ class Borrowing < ApplicationRecord
   scope :active, -> { where(returned_at: nil) }
   scope :overdue, -> { active.where("due_at < ?", Time.current) }
   scope :returned, -> { where.not(returned_at: nil) }
+  scope :due_today, -> {
+    today = Time.zone.today
+    active.where(due_at: today.beginning_of_day..today.end_of_day)
+  }
 
   validates :user, presence: true
   validates :book, presence: true
