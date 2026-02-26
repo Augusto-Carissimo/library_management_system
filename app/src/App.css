@@ -427,6 +427,15 @@
   border-color: var(--text-muted);
 }
 
+.book-card-add {
+  border-style: dashed;
+  color: var(--text-muted);
+}
+.book-card-add:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
 .book-card-actions {
   width: 100%;
   display: flex;

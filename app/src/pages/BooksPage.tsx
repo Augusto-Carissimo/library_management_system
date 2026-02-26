@@ -82,6 +82,10 @@ export function BooksPage() {
     setBooks((prev) => prev.filter((b) => b.id !== id));
   }
 
+  function handleCreated(created: Book) {
+    setBooks((prev) => [created, ...prev]);
+  }
+
   if (loading) {
     return <div className="books-loading">Loading books…</div>;
   }
@@ -100,6 +104,12 @@ export function BooksPage() {
         aria-label="Search books"
       />
       <div className="books-grid">
+        {isLibrarian && (
+          <BookCardLibrarian
+            key="create-book"
+            onCreated={handleCreated}
+          />
+        )}
         {books.map((book) =>
           isLibrarian ? (
             <BookCardLibrarian

@@ -120,6 +120,20 @@ export async function getBooks(params?: {
   return data as BooksIndexResponse;
 }
 
+export async function createBook(attrs: Pick<Book, 'title' | 'author'> & Partial<Pick<Book, 'genre' | 'description' | 'published_at' | 'total_copies'>>): Promise<{ data: Book }> {
+  const res = await fetch(`${API_BASE}/api/v1/books`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify({ book: attrs }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = data as ErrorResponse;
+    throw new Error(err.errors?.join(', ') ?? err.error ?? err.message ?? 'Create failed');
+  }
+  return data as { data: Book };
+}
+
 export async function updateBook(id: number, attrs: Partial<Pick<Book, 'title' | 'author' | 'genre' | 'description' | 'published_at' | 'total_copies'>>): Promise<{ data: Book }> {
   const res = await fetch(`${API_BASE}/api/v1/books/${id}`, {
     method: 'PATCH',

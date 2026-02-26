@@ -1,38 +1,57 @@
 import { useState } from 'react';
 import type { Book } from '../api/client';
-import { updateBook, deleteBook } from '../api/client';
+import { createBook, updateBook, deleteBook } from '../api/client';
 import { BookInfoModal } from './BookInfoModal';
 
+const emptyForm = {
+  title: '',
+  author: '',
+  genre: '',
+  description: '',
+  published_at: '',
+  total_copies: 0,
+};
+
 interface BookCardLibrarianProps {
-  book: Book;
-  onUpdated: (book: Book) => void;
-  onDeleted: (id: number) => void;
+  book?: Book | null;
+  onUpdated?: (book: Book) => void;
+  onDeleted?: (id: number) => void;
+  onCreated?: (book: Book) => void;
 }
 
-export function BookCardLibrarian({ book, onUpdated, onDeleted }: BookCardLibrarianProps) {
+export function BookCardLibrarian({ book = null, onUpdated, onDeleted, onCreated }: BookCardLibrarianProps) {
+  const isCreate = book == null;
   const [showInfoModal, setShowInfoModal] = useState(false);
   const [editing, setEditing] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [form, setForm] = useState({
-    title: book.title,
-    author: book.author,
-    genre: book.genre ?? '',
-    description: book.description ?? '',
-    published_at: book.published_at ?? '',
-    total_copies: book.total_copies ?? 0,
-  });
+  const [form, setForm] = useState(() =>
+    book
+      ? {
+          title: book.title,
+          author: book.author,
+          genre: book.genre ?? '',
+          description: book.description ?? '',
+          published_at: book.published_at ?? '',
+          total_copies: book.total_copies ?? 0,
+        }
+      : emptyForm
+  );
 
   function openEditModal() {
-    setForm({
-      title: book.title,
-      author: book.author,
-      genre: book.genre ?? '',
-      description: book.description ?? '',
-      published_at: book.published_at ?? '',
-      total_copies: book.total_copies ?? 0,
-    });
+    setForm(
+      book
+        ? {
+            title: book.title,
+            author: book.author,
+            genre: book.genre ?? '',
+            description: book.description ?? '',
+            published_at: book.published_at ?? '',
+            total_copies: book.total_copies ?? 0,
+          }
+        : emptyForm
+    );
     setError('');
     setEditing(true);
   }
@@ -41,29 +60,43 @@ export function BookCardLibrarian({ book, onUpdated, onDeleted }: BookCardLibrar
     setError('');
     setLoading(true);
     try {
-      const { data } = await updateBook(book.id, {
-        title: form.title,
-        author: form.author,
-        genre: form.genre || undefined,
-        description: form.description || undefined,
-        published_at: form.published_at || undefined,
-        total_copies: form.total_copies,
-      });
-      onUpdated(data);
-      setEditing(false);
+      if (isCreate) {
+        const { data } = await createBook({
+          title: form.title,
+          author: form.author,
+          genre: form.genre || undefined,
+          description: form.description || undefined,
+          published_at: form.published_at || undefined,
+          total_copies: form.total_copies,
+        });
+        onCreated?.(data);
+        setEditing(false);
+      } else {
+        const { data } = await updateBook(book!.id, {
+          title: form.title,
+          author: form.author,
+          genre: form.genre || undefined,
+          description: form.description || undefined,
+          published_at: form.published_at || undefined,
+          total_copies: form.total_copies,
+        });
+        onUpdated?.(data);
+        setEditing(false);
+      }
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Update failed');
+      setError(e instanceof Error ? e.message : isCreate ? 'Create failed' : 'Update failed');
     } finally {
       setLoading(false);
     }
   }
 
   async function handleConfirmDelete() {
+    if (!book) return;
     setError('');
     setLoading(true);
     try {
       await deleteBook(book.id);
-      onDeleted(book.id);
+      onDeleted?.(book.id);
       setShowDeleteModal(false);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Delete failed');
@@ -75,28 +108,45 @@ export function BookCardLibrarian({ book, onUpdated, onDeleted }: BookCardLibrar
   return (
     <>
       <div className="book-card-wrapper">
-        <div className="book-card book-card-clickable" onClick={() => setShowInfoModal(true)} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && setShowInfoModal(true)}>
-          <div className="book-card-content">
-            <h3>{book.title}</h3>
-            <p className="book-author">{book.author}</p>
-            {book.genre != null && book.genre !== '' && <p className="book-genre">{book.genre}</p>}
+        {isCreate ? (
+          <div
+            className="book-card book-card-clickable book-card-add"
+            onClick={openEditModal}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => e.key === 'Enter' && openEditModal()}
+          >
+            <div className="book-card-content">
+              <h3>+ Add book</h3>
+              <p className="book-author">Create a new book in the catalog</p>
+            </div>
           </div>
-        </div>
-        {showInfoModal && <BookInfoModal book={book} onClose={() => setShowInfoModal(false)} />}
-        <div className="book-card-actions">
-          <button type="button" className="btn btn-primary" onClick={openEditModal}>
-            Edit
-          </button>
-          <button type="button" className="btn btn-danger" onClick={() => setShowDeleteModal(true)}>
-            Remove
-          </button>
-        </div>
+        ) : (
+          <>
+            <div className="book-card book-card-clickable" onClick={() => setShowInfoModal(true)} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && setShowInfoModal(true)}>
+              <div className="book-card-content">
+                <h3>{book.title}</h3>
+                <p className="book-author">{book.author}</p>
+                {book.genre != null && book.genre !== '' && <p className="book-genre">{book.genre}</p>}
+              </div>
+            </div>
+            {showInfoModal && <BookInfoModal book={book} onClose={() => setShowInfoModal(false)} />}
+            <div className="book-card-actions">
+              <button type="button" className="btn btn-primary" onClick={openEditModal}>
+                Edit
+              </button>
+              <button type="button" className="btn btn-danger" onClick={() => setShowDeleteModal(true)}>
+                Remove
+              </button>
+            </div>
+          </>
+        )}
       </div>
 
       {editing && (
         <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="edit-book-title">
           <div className="modal modal-form">
-            <h3 id="edit-book-title">Edit book</h3>
+            <h3 id="edit-book-title">{isCreate ? 'Create book' : 'Edit book'}</h3>
             <div className="book-card-form">
               <label>
                 Title
@@ -153,7 +203,7 @@ export function BookCardLibrarian({ book, onUpdated, onDeleted }: BookCardLibrar
         </div>
       )}
 
-      {showDeleteModal && (
+      {showDeleteModal && book && (
         <div className="modal-overlay" role="dialog" aria-modal="true">
           <div className="modal">
             <h3>Delete book?</h3>
