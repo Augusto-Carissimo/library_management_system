@@ -10,21 +10,21 @@ export function DashboardPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    let cancelled = false;
+  async function loadDashboard() {
     setLoading(true);
     setError('');
-    getDashboard()
-      .then((res) => {
-        if (!cancelled) setData(res.data);
-      })
-      .catch((e) => {
-        if (!cancelled) setError(e instanceof Error ? e.message : 'Failed to load dashboard');
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => { cancelled = true; };
+    try {
+      const res = await getDashboard();
+      setData(res.data);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to load dashboard');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    void loadDashboard();
   }, []);
 
   if (loading) return <div className="books-loading">Loading dashboard…</div>;
@@ -33,7 +33,7 @@ export function DashboardPage() {
 
   const isLibrarian = user?.role === 'librarian';
   return isLibrarian ? (
-    <DashboardLibrarian data={data as LibrarianDashboard} />
+    <DashboardLibrarian data={data as LibrarianDashboard} onRefresh={loadDashboard} />
   ) : (
     <DashboardMember data={data as MemberDashboard} />
   );

@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import type { LibrarianDashboard } from '../api/client';
+import { returnBorrow } from '../api/client';
 
 function formatDate(value: string): string {
   try {
@@ -9,7 +11,28 @@ function formatDate(value: string): string {
   }
 }
 
-export function DashboardLibrarian({ data }: { data: LibrarianDashboard }) {
+interface DashboardLibrarianProps {
+  data: LibrarianDashboard;
+  onRefresh?: () => void;
+}
+
+export function DashboardLibrarian({ data, onRefresh }: DashboardLibrarianProps) {
+  const [returningId, setReturningId] = useState<number | null>(null);
+  const [error, setError] = useState('');
+
+  async function handleReturn(borrowingId: number) {
+    setError('');
+    setReturningId(borrowingId);
+    try {
+      await returnBorrow(borrowingId);
+      onRefresh?.();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Return failed');
+    } finally {
+      setReturningId(null);
+    }
+  }
+
   return (
     <div className="dashboard-page">
       <div className="dashboard-stats">
@@ -29,6 +52,7 @@ export function DashboardLibrarian({ data }: { data: LibrarianDashboard }) {
 
       <section className="dashboard-section">
         <h3 className="dashboard-section-title">Overdue — members</h3>
+        {error && <p className="books-error">{error}</p>}
         {data.overdue_members.length === 0 ? (
           <p className="dashboard-empty">No overdue borrowings.</p>
         ) : (
@@ -44,6 +68,16 @@ export function DashboardLibrarian({ data }: { data: LibrarianDashboard }) {
                 </div>
                 <div className="dashboard-list-item-due">
                   Due {formatDate(row.due_at)} · <span className="dashboard-overdue-days">{row.days_overdue} days overdue</span>
+                </div>
+                <div className="dashboard-list-item-actions">
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => handleReturn(row.borrowing_id)}
+                    disabled={returningId === row.borrowing_id}
+                  >
+                    {returningId === row.borrowing_id ? 'Returning…' : 'Mark returned'}
+                  </button>
                 </div>
               </li>
             ))}

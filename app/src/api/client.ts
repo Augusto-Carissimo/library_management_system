@@ -193,8 +193,22 @@ export async function createBorrowing(bookId: number): Promise<{ data: Borrowing
   return data as { data: Borrowing };
 }
 
+export async function returnBorrow(borrowingId: number): Promise<{ data: Borrowing }> {
+  const res = await fetch(`${API_BASE}/api/v1/borrowings/${borrowingId}/return_book`, {
+    method: 'PATCH',
+    headers: getAuthHeaders(),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = data as ErrorResponse;
+    throw new Error(err.errors?.join(', ') ?? err.error ?? err.message ?? 'Return failed');
+  }
+  return data as { data: Borrowing };
+}
+
 // Dashboard
 export interface OverdueMember {
+  borrowing_id: number;
   user_id: number;
   name: string | null;
   email: string;

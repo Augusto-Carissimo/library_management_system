@@ -7,7 +7,12 @@ module Borrowings
     end
 
     def call(user:, id:)
-      borrowing = @repository.active.find_by!(id: id, user: user)
+      borrowing =
+        if user.respond_to?(:librarian?) && user.librarian?
+          @repository.active.find_by!(id: id)
+        else
+          @repository.active.find_by!(id: id, user: user)
+        end
       borrowing.return!
     end
   end

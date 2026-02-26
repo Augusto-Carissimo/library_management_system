@@ -31,6 +31,7 @@ module Dashboard
         book = borrowing.book
 
         {
+          borrowing_id: borrowing.id,
           user_id: user.id,
           name: (user.respond_to?(:name) ? user.name : nil),
           email: user.email,
