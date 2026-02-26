@@ -5,13 +5,19 @@ import { BookInfoModal } from './BookInfoModal';
 
 export type BookBorrowStatus = 'borrow' | 'borrowing' | 'overdue';
 
+function formatDueDate(value: string): string {
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString(undefined, { dateStyle: 'medium' });
+}
+
 interface BookCardMemberProps {
   book: Book;
   status: BookBorrowStatus;
+  dueAt?: string;
   onBorrowed: () => void;
 }
 
-export function BookCardMember({ book, status, onBorrowed }: BookCardMemberProps) {
+export function BookCardMember({ book, status, dueAt, onBorrowed }: BookCardMemberProps) {
   const [showInfoModal, setShowInfoModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -65,6 +71,7 @@ export function BookCardMember({ book, status, onBorrowed }: BookCardMemberProps
             type="button"
             className={`btn btn-ghost${status === 'overdue' ? ' book-card-btn-overdue' : ''}`}
             disabled
+            title={dueAt ? `Due ${formatDueDate(dueAt)}` : undefined}
           >
             {buttonLabel}
           </button>

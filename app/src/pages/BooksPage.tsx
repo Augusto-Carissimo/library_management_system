@@ -12,6 +12,7 @@ export function BooksPage() {
   const [books, setBooks] = useState<Book[]>([]);
   const [meta, setMeta] = useState<{ current_page: number; total_pages: number; total: number } | null>(null);
   const [bookStatusMap, setBookStatusMap] = useState<Map<number, 'borrowing' | 'overdue'>>(new Map());
+  const [bookDueAtMap, setBookDueAtMap] = useState<Map<number, string>>(new Map());
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -38,11 +39,14 @@ export function BooksPage() {
         setMeta(booksResult.meta);
         if (!isLibrarian) {
           const map = new Map<number, 'borrowing' | 'overdue'>();
+          const dueAtMap = new Map<number, string>();
           const now = new Date();
           borrowings.forEach((b) => {
             map.set(b.book_id, new Date(b.due_at) < now ? 'overdue' : 'borrowing');
+            dueAtMap.set(b.book_id, b.due_at);
           });
           setBookStatusMap(map);
+          setBookDueAtMap(dueAtMap);
         }
       })
       .catch((e) => {
@@ -58,11 +62,14 @@ export function BooksPage() {
     getBorrowings({ status: 'active' })
       .then((r) => {
         const map = new Map<number, 'borrowing' | 'overdue'>();
+        const dueAtMap = new Map<number, string>();
         const now = new Date();
         r.data.forEach((b) => {
           map.set(b.book_id, new Date(b.due_at) < now ? 'overdue' : 'borrowing');
+          dueAtMap.set(b.book_id, b.due_at);
         });
         setBookStatusMap(map);
+        setBookDueAtMap(dueAtMap);
       })
       .catch(() => {});
   }
@@ -106,6 +113,7 @@ export function BooksPage() {
               key={book.id}
               book={book}
               status={bookStatusMap.get(book.id) ?? 'borrow'}
+              dueAt={bookDueAtMap.get(book.id)}
               onBorrowed={handleBorrowed}
             />
           )
