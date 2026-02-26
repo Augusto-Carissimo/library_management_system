@@ -76,9 +76,11 @@ export function BookCardLibrarian({ book, onUpdated, onDeleted }: BookCardLibrar
     <>
       <div className="book-card-wrapper">
         <div className="book-card book-card-clickable" onClick={() => setShowInfoModal(true)} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && setShowInfoModal(true)}>
-          <h3>{book.title}</h3>
-          <p className="book-author">{book.author}</p>
-          {book.genre != null && book.genre !== '' && <p className="book-genre">{book.genre}</p>}
+          <div className="book-card-content">
+            <h3>{book.title}</h3>
+            <p className="book-author">{book.author}</p>
+            {book.genre != null && book.genre !== '' && <p className="book-genre">{book.genre}</p>}
+          </div>
         </div>
         {showInfoModal && <BookInfoModal book={book} onClose={() => setShowInfoModal(false)} />}
         <div className="book-card-actions">
