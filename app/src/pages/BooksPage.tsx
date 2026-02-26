@@ -86,13 +86,6 @@ export function BooksPage() {
     setBooks((prev) => [created, ...prev]);
   }
 
-  if (loading) {
-    return <div className="books-loading">Loading books…</div>;
-  }
-  if (error) {
-    return <div className="books-error">{error}</div>;
-  }
-
   return (
     <div className="books-page">
       <input
@@ -103,6 +96,8 @@ export function BooksPage() {
         onChange={(e) => setSearch(e.target.value)}
         aria-label="Search books"
       />
+      {error && <div className="books-error">{error}</div>}
+      {loading && <div className="books-loading">Loading books…</div>}
       <div className="books-grid">
         {isLibrarian && (
           <BookCardLibrarian
@@ -129,7 +124,7 @@ export function BooksPage() {
           )
         )}
       </div>
-      {books.length === 0 && (
+      {books.length === 0 && !loading && (
         <p style={{ color: 'var(--text-muted)', marginTop: '1rem' }}>
           {search.trim() ? 'No books match your search.' : 'No books yet.'}
         </p>
