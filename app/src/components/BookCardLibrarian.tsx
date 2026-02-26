@@ -88,7 +88,7 @@ export function BookCardLibrarian({ book, onUpdated, onDeleted }: BookCardLibrar
             Edit
           </button>
           <button type="button" className="btn btn-danger" onClick={() => setShowDeleteModal(true)}>
-            Delete
+            Remove
           </button>
         </div>
       </div>

@@ -10,6 +10,7 @@ module Api
 
       rescue_from ActiveRecord::RecordInvalid, with: :render_unprocessable_entity
       rescue_from ActiveRecord::RecordNotFound, with: :render_not_found
+      rescue_from ActiveRecord::DeleteRestrictionError, with: :render_delete_restriction
 
       def index
         result = Books::IndexBooks.new.call(
@@ -57,6 +58,10 @@ module Api
 
       def render_not_found(_exception)
         render json: { error: 'Not found' }, status: :not_found
+      end
+
+      def render_delete_restriction(_exception)
+        render json: { error: 'Book currently borrowed: cannot remove from catalog yet.' }, status: :unprocessable_entity
       end
 
       def ensure_librarian!
