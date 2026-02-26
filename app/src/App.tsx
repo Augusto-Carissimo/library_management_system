@@ -1,9 +1,10 @@
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation, Link, useMatch, Outlet } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ThemeProvider, useTheme } from './contexts/ThemeContext';
 import { LoginForm } from './components/LoginForm';
 import { RegisterForm } from './components/RegisterForm';
 import { BooksPage } from './pages/BooksPage';
+import { DashboardPage } from './pages/DashboardPage';
 import './App.css';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -31,6 +32,15 @@ function AuthRedirect({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+function NavLink({ to, children }: { to: string; children: React.ReactNode }) {
+  const match = useMatch({ path: to, end: true });
+  return (
+    <Link to={to} className={match ? 'active' : ''}>
+      {children}
+    </Link>
+  );
+}
+
 function AppShell() {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
@@ -40,6 +50,10 @@ function AppShell() {
       <header className="app-header">
         <h1>Library</h1>
         <div className="app-header-actions">
+          <nav className="app-nav-inline">
+            <NavLink to="/books">Books</NavLink>
+            <NavLink to="/dashboard">Dashboard</NavLink>
+          </nav>
           <button
             type="button"
             className="theme-toggle"
@@ -55,7 +69,9 @@ function AppShell() {
           </button>
         </div>
       </header>
-      <BooksPage />
+      <main className="app-main">
+        <Outlet />
+      </main>
     </div>
   );
 }
@@ -67,8 +83,11 @@ function App() {
         <Routes>
           <Route path="/login" element={<AuthRedirect><LoginForm /></AuthRedirect>} />
           <Route path="/register" element={<AuthRedirect><RegisterForm /></AuthRedirect>} />
-          <Route path="/books" element={<ProtectedRoute><AppShell /></ProtectedRoute>} />
-          <Route path="/" element={<Navigate to="/books" replace />} />
+          <Route path="/" element={<ProtectedRoute><AppShell /></ProtectedRoute>}>
+            <Route index element={<Navigate to="/books" replace />} />
+            <Route path="books" element={<BooksPage />} />
+            <Route path="dashboard" element={<DashboardPage />} />
+          </Route>
           <Route path="*" element={<Navigate to="/books" replace />} />
         </Routes>
       </AuthProvider>

@@ -178,3 +178,44 @@ export async function createBorrowing(bookId: number): Promise<{ data: Borrowing
   }
   return data as { data: Borrowing };
 }
+
+// Dashboard
+export interface OverdueMember {
+  user_id: number;
+  name: string | null;
+  email: string;
+  book_title: string;
+  due_at: string;
+  days_overdue: number;
+}
+
+export interface LibrarianDashboard {
+  total_books: number;
+  total_borrowed: number;
+  due_today: number;
+  overdue_members: OverdueMember[];
+}
+
+export interface MemberBorrowingItem {
+  borrowing_id: number;
+  book_title: string;
+  author: string;
+  borrowed_at: string;
+  due_at: string;
+  returned_at: string | null;
+  overdue: boolean;
+  days_overdue: number;
+}
+
+export interface MemberDashboard {
+  active_borrowings: MemberBorrowingItem[];
+  overdue_borrowings: MemberBorrowingItem[];
+  returned_borrowings: MemberBorrowingItem[];
+}
+
+export async function getDashboard(): Promise<{ data: LibrarianDashboard | MemberDashboard }> {
+  const res = await fetch(`${API_BASE}/api/v1/dashboard`, { headers: getAuthHeaders() });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error((data as ErrorResponse).error ?? (data as ErrorResponse).message ?? 'Failed to load dashboard');
+  return data as { data: LibrarianDashboard | MemberDashboard };
+}
