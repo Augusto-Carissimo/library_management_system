@@ -1,0 +1,396 @@
+/* ============================================
+   MOBILE RESPONSIVE STYLES
+   ============================================ */
+
+/* ============================================
+   PHASE 1: CRITICAL MOBILE FIXES
+   ============================================ */
+
+/* Touch Device Improvements */
+@media (hover: none) and (pointer: coarse) {
+  button,
+  .book-card-clickable {
+    min-height: 44px;
+  }
+
+  .app-nav-inline a {
+    padding: 0.75rem 1rem;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+}
+
+/* Tablet and Below (< 1024px) */
+@media (max-width: 1024px) {
+  .books-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
+}
+
+/* Mobile and Below (< 768px) */
+@media (max-width: 768px) {
+  /* Header Navigation */
+  .app-header {
+    padding: 0.75rem 1rem;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .app-header h1 {
+    font-size: 1.25rem;
+    flex: 0 0 auto;
+  }
+
+  .app-header-actions {
+    flex: 1;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  .user-email {
+    display: none;
+  }
+
+  /* Mobile menu toggle button */
+  .mobile-menu-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid var(--border);
+    padding: 0.5rem;
+    font-size: 1.25rem;
+    line-height: 1;
+    color: var(--text);
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .mobile-menu-toggle:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+  }
+
+  :root[data-theme="dark"] .mobile-menu-toggle:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+  }
+
+  /* Navigation - Mobile Menu */
+  .app-nav-inline {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 280px;
+    height: 100vh;
+    background-color: var(--bg-card);
+    border-right: 1px solid var(--border);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 1rem 0;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    z-index: 1000;
+    overflow-y: auto;
+  }
+
+  .app-nav-inline.mobile-menu-open {
+    transform: translateX(0);
+  }
+
+  .app-nav-inline a {
+    padding: 1rem 1.5rem;
+    border-radius: 0;
+    font-size: 1rem;
+  }
+
+  .app-nav-inline a:hover {
+    background-color: var(--bg-hover);
+  }
+
+  .app-nav-inline a.active {
+    background-color: rgba(181, 184, 154, 0.1);
+    border-left: 4px solid var(--cta-primary);
+    padding-left: calc(1.5rem - 4px);
+  }
+
+  /* Mobile menu overlay */
+  .mobile-menu-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  .mobile-menu-overlay.mobile-menu-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Mobile menu close button */
+  .mobile-menu-close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    background: transparent;
+    border: none;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--text);
+    padding: 0.5rem;
+    min-width: 44px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Books Page */
+  .books-page {
+    padding: 1rem;
+  }
+
+  .books-search {
+    max-width: 100%;
+    margin-bottom: 1rem;
+  }
+
+  .books-grid {
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 1rem;
+  }
+
+  /* Book Cards */
+  .book-card-wrapper {
+    max-width: 100%;
+  }
+
+  .book-card {
+    padding: 0.75rem;
+  }
+
+  .book-card-content h3 {
+    font-size: 1rem;
+  }
+
+  .book-card .book-author {
+    font-size: 0.85rem;
+  }
+
+  .book-card .book-genre {
+    font-size: 0.8rem;
+  }
+
+  /* Dashboard */
+  .dashboard-page {
+    padding: 1rem;
+  }
+
+  .dashboard-stats {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  }
+
+  .dashboard-stat-card {
+    padding: 0.75rem 1rem;
+  }
+
+  .dashboard-stat-value {
+    font-size: 1.5rem;
+  }
+
+  /* Modals */
+  .modal {
+    padding: 1.25rem;
+    max-width: 90%;
+  }
+}
+
+/* Small Mobile (< 480px) */
+@media (max-width: 480px) {
+  /* Header */
+  .app-header {
+    padding: 0.5rem 0.75rem;
+  }
+
+  .app-header h1 {
+    font-size: 1.1rem;
+  }
+
+  .btn {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.85rem;
+  }
+
+  .theme-toggle {
+    font-size: 1.1rem;
+    padding: 0.4rem;
+  }
+
+  /* Books Grid */
+  .books-page {
+    padding: 0.75rem;
+  }
+
+  .books-search {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.95rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .books-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+
+  /* Book Cards */
+  .book-card {
+    padding: 0.65rem;
+    min-height: 180px;
+  }
+
+  .book-card-content {
+    height: 110px;
+  }
+
+  .book-card-content h3 {
+    font-size: 0.95rem;
+  }
+
+  .book-card .book-author {
+    font-size: 0.8rem;
+  }
+
+  .book-card .book-genre {
+    font-size: 0.75rem;
+  }
+
+  .book-card-actions {
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+  }
+
+  .book-card-actions .btn {
+    padding: 0.5rem 0.5rem;
+    font-size: 0.85rem;
+    min-height: 44px;
+  }
+
+  /* Dashboard */
+  .dashboard-page {
+    padding: 0.75rem;
+  }
+
+  .dashboard-title {
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .dashboard-stats {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .dashboard-stat-card {
+    padding: 0.75rem 1rem;
+  }
+
+  .dashboard-list-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+    padding: 0.75rem 0.85rem;
+  }
+
+  .dashboard-list-item-main strong {
+    font-size: 0.95rem;
+  }
+
+  .dashboard-list-item-meta,
+  .dashboard-list-item-due {
+    font-size: 0.85rem;
+  }
+
+  /* Pagination */
+  .books-pagination {
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-top: 1.5rem;
+  }
+
+  .books-pagination-info {
+    font-size: 0.85rem;
+  }
+
+  .books-pagination-prev,
+  .books-pagination-next {
+    min-height: 44px;
+  }
+
+  /* Modals */
+  .modal {
+    padding: 1rem;
+    max-width: 95%;
+  }
+
+  .modal h3 {
+    font-size: 1.1rem;
+  }
+
+  .book-card-form input,
+  .book-card-form textarea {
+    padding: 0.6rem 0.75rem;
+    font-size: 1rem; /* Prevent iOS zoom */
+  }
+
+  .modal-form .book-card-form label {
+    font-size: 0.9rem;
+  }
+
+  /* Auth Forms */
+  .auth-layout {
+    padding: 1rem;
+  }
+
+  .auth-form,
+  .auth-logged-in {
+    padding: 1.5rem;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .auth-form h2,
+  .auth-logged-in h2 {
+    font-size: 1.3rem;
+  }
+
+  .auth-form input {
+    font-size: 1rem; /* Prevent iOS zoom */
+    padding: 0.65rem 0.75rem;
+  }
+
+  .auth-form label {
+    font-size: 0.9rem;
+  }
+}
+
+/* Extra Small Mobile (< 360px) */
+@media (max-width: 360px) {
+  .books-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .app-nav-inline {
+    width: 100%;
+  }
+
+  .dashboard-stats {
+    gap: 0.5rem;
+  }
+}

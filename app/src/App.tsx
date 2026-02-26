@@ -1,4 +1,5 @@
 import { Routes, Route, Navigate, useLocation, Link, useMatch, Outlet } from 'react-router-dom';
+import { useState, useEffect } from 'react';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ThemeProvider, useTheme } from './contexts/ThemeContext';
 import { LoginForm } from './components/LoginForm';
@@ -6,6 +7,7 @@ import { RegisterForm } from './components/RegisterForm';
 import { BooksPage } from './pages/BooksPage';
 import { DashboardPage } from './pages/DashboardPage';
 import './App.css';
+import './App.responsive.css';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -44,16 +46,68 @@ function NavLink({ to, children }: { to: string; children: React.ReactNode }) {
 function AppShell() {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const location = useLocation();
+
+  // Close mobile menu when route changes
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
+
+  // Close mobile menu on escape key
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && mobileMenuOpen) {
+        setMobileMenuOpen(false);
+      }
+    };
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [mobileMenuOpen]);
+
+  // Prevent body scroll when mobile menu is open
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileMenuOpen]);
 
   return (
     <div className="app">
       <header className="app-header">
         <h1>Library</h1>
         <div className="app-header-actions">
-          <nav className="app-nav-inline">
+          <button
+            type="button"
+            className="mobile-menu-toggle"
+            onClick={() => setMobileMenuOpen(true)}
+            aria-label="Open menu"
+            aria-expanded={mobileMenuOpen}
+          >
+            ☰
+          </button>
+          <nav className={`app-nav-inline ${mobileMenuOpen ? 'mobile-menu-open' : ''}`}>
+            <button
+              type="button"
+              className="mobile-menu-close"
+              onClick={() => setMobileMenuOpen(false)}
+              aria-label="Close menu"
+            >
+              ✕
+            </button>
             <NavLink to="/books">Books</NavLink>
             <NavLink to="/dashboard">Dashboard</NavLink>
           </nav>
+          <div
+            className={`mobile-menu-overlay ${mobileMenuOpen ? 'mobile-menu-open' : ''}`}
+            onClick={() => setMobileMenuOpen(false)}
+            aria-hidden="true"
+          />
           <button
             type="button"
             className="theme-toggle"
