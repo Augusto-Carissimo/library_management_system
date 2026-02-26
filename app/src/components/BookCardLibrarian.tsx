@@ -118,7 +118,7 @@ export function BookCardLibrarian({ book = null, onUpdated, onDeleted, onCreated
           >
             <div className="book-card-content">
               <h3>+ Add book</h3>
-              <p className="book-author">Create a new book in the catalog</p>
+              <p className="book-author">Create a new book</p>
             </div>
           </div>
         ) : (
