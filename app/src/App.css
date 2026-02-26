@@ -1,15 +1,124 @@
-#root {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  text-align: center;
-}
-
 .app {
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background-color: var(--bg-dark);
+  transition: background-color 0.3s ease;
+}
+
+.app-header {
+  display: flex;
   align-items: center;
-  gap: 2rem;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  background-color: var(--bg-card);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+:root[data-theme="light"] .app-header {
+  background-color: #B5B89A;
+}
+
+:root[data-theme="light"] .app-header h1,
+:root[data-theme="light"] .app-header .user-email,
+:root[data-theme="light"] .app-header .theme-toggle {
+  color: #2d2d2d;
+}
+
+:root[data-theme="light"] .app-header .btn-ghost {
+  color: #2d2d2d;
+  border-color: rgba(0, 0, 0, 0.2);
+}
+
+:root[data-theme="light"] .app-header .btn-ghost:hover:not(:disabled) {
+  background-color: rgba(0, 0, 0, 0.1);
+  border-color: rgba(0, 0, 0, 0.3);
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.app-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.theme-toggle {
+  background: transparent;
+  border: none;
+  padding: 0.5rem;
+  cursor: pointer;
+  font-size: 1.25rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+  transition: color 0.2s, transform 0.2s;
+}
+
+.theme-toggle:hover {
+  transform: scale(1.1);
+  color: var(--cta-primary);
+}
+
+.app-header-actions .user-email {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.btn {
+  padding: 0.5rem 1rem;
+  border: none;
+  font-size: 0.95rem;
+}
+
+.btn-primary {
+  background-color: var(--cta-primary);
+  color: #fff;
+}
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--cta-primary-hover);
+}
+
+.btn-danger {
+  background-color: var(--cta-danger);
+  color: #fff;
+}
+.btn-danger:hover:not(:disabled) {
+  background-color: var(--cta-danger-hover);
+}
+
+.btn-secondary {
+  background-color: var(--cta-secondary);
+  color: #fff;
+}
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--cta-secondary-hover);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover:not(:disabled) {
+  color: var(--text);
+  border-color: var(--text-muted);
+}
+
+/* Auth layout */
+.auth-layout {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
 }
 
 .auth-form,
@@ -18,17 +127,18 @@
   flex-direction: column;
   align-items: stretch;
   gap: 1rem;
-  min-width: 280px;
-  max-width: 360px;
-  padding: 1.5rem;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  min-width: 300px;
+  max-width: 380px;
+  padding: 2rem;
+  border-radius: var(--radius);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
 }
 
 .auth-form h2,
 .auth-logged-in h2 {
-  margin: 0 0 0.5rem;
+  margin: 0 0 0.25rem;
   font-size: 1.5rem;
 }
 
@@ -38,60 +148,280 @@
   align-items: flex-start;
   gap: 0.35rem;
   text-align: left;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
 }
 
 .auth-form input {
   width: 100%;
-  padding: 0.5rem 0.75rem;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(0, 0, 0, 0.2);
-  color: inherit;
-  font: inherit;
-  box-sizing: border-box;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background-color: var(--bg-input);
+  color: var(--text);
 }
 
 .auth-form input:focus {
   outline: none;
-  border-color: #646cff;
+  border-color: var(--cta-secondary);
 }
 
 .auth-error {
   margin: 0;
-  padding: 0.5rem;
+  padding: 0.6rem;
   font-size: 0.9rem;
-  color: #f87171;
-  background: rgba(248, 113, 113, 0.15);
-  border-radius: 6px;
+  color: #c9302c;
+  background-color: rgba(217, 83, 79, 0.1);
+  border-radius: var(--radius);
 }
 
-.auth-loading {
-  color: #888;
+.auth-form .btn,
+.auth-logged-in .btn {
+  padding: 0.65rem 1rem;
+  margin-top: 0.25rem;
 }
 
 .auth-switch {
-  margin-top: 0.5rem;
-  background: transparent;
-  color: #646cff;
-  border: none;
-  font-size: 0.9rem;
-  cursor: pointer;
-  padding: 0.5rem;
+  background: transparent !important;
+  color: var(--cta-secondary) !important;
+  border: none !important;
+  font-size: 0.95rem;
 }
 
 .auth-switch:hover {
   text-decoration: underline;
 }
 
-.auth-logged-in p {
+.auth-loading {
+  color: var(--text-muted);
+}
+
+/* Books page */
+.books-page {
+  flex: 1;
+  padding: 1.5rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.books-search {
+  width: 100%;
+  max-width: 400px;
+  margin-bottom: 1.5rem;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background-color: var(--bg-input);
+  color: var(--text);
+  font-size: 1rem;
+}
+
+.books-search::placeholder {
+  color: var(--text-muted);
+}
+
+.books-search:focus {
+  outline: none;
+  border-color: var(--cta-secondary);
+}
+
+.books-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 1.25rem;
+}
+
+.book-card-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  max-width: 180px;
+  margin: 0 auto;
+}
+
+.book-card {
+  width: 100%;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 200px;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+:root[data-theme="light"] .book-card {
+  background-color: #B5B89A;
+}
+
+:root[data-theme="light"] .book-card h3,
+:root[data-theme="light"] .book-card .book-author,
+:root[data-theme="light"] .book-card .book-genre {
+  color: #2d2d2d;
+}
+
+.book-card h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.book-card .book-author {
+  font-size: 0.95rem;
+  color: var(--text-muted);
   margin: 0;
 }
 
-.card {
-  padding: 2em;
+.book-card .book-genre {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin: 0.25rem 0 0;
 }
 
-.read-the-docs {
-  color: #888;
+.book-card-clickable {
+  cursor: pointer;
+}
+.book-card-clickable:hover {
+  border-color: var(--text-muted);
+}
+
+.book-card-actions {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.book-card-actions .btn {
+  flex: 1;
+  min-width: 0;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.9rem;
+}
+
+.book-card-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.book-card-form input,
+.book-card-form textarea {
+  width: 100%;
+  padding: 0.4rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-input);
+  color: var(--text);
+}
+
+.book-card-form textarea {
+  min-height: 60px;
+  resize: vertical;
+}
+
+.book-card-form-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+}
+
+.modal {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  max-width: 400px;
+  width: 100%;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.modal h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1.2rem;
+}
+
+.modal p {
+  margin: 0 0 1rem;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+}
+
+.modal-form .book-card-form {
+  margin-top: 0.5rem;
+}
+
+.modal-form .book-card-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  text-align: left;
+  font-size: 0.95rem;
+  margin-bottom: 0.75rem;
+}
+
+.modal-form .book-card-form label:last-of-type {
+  margin-bottom: 0;
+}
+
+.modal-form .modal-actions {
+  margin-top: 1rem;
+}
+
+.book-info-author {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+  color: var(--text-muted);
+}
+
+.book-info-dl {
+  margin: 0 0 1rem;
+  text-align: left;
+}
+.book-info-dl dt {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-top: 0.75rem;
+  margin-bottom: 0.25rem;
+}
+.book-info-dl dt:first-of-type {
+  margin-top: 0;
+}
+.book-info-dl dd {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.books-loading,
+.books-error {
+  padding: 2rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.books-error {
+  color: #c9302c;
 }

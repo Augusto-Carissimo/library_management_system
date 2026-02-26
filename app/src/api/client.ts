@@ -85,3 +85,96 @@ export async function logout(): Promise<void> {
     throw new Error('Logout failed');
   }
 }
+
+// Books (IndexBooks)
+export interface Book {
+  id: number;
+  title: string;
+  author: string;
+  genre?: string;
+  description?: string;
+  published_at?: string;
+  total_copies?: number;
+}
+
+export interface BooksIndexResponse {
+  data: Book[];
+  meta: { current_page: number; total_pages: number; total: number };
+}
+
+export async function getBooks(params?: {
+  q?: string;
+  genre?: string;
+  page?: number;
+  per_page?: number;
+}): Promise<BooksIndexResponse> {
+  const search = new URLSearchParams();
+  if (params?.q) search.set('q', params.q);
+  if (params?.genre) search.set('genre', params.genre);
+  if (params?.page != null) search.set('page', String(params.page));
+  if (params?.per_page != null) search.set('per_page', String(params.per_page));
+  const url = `${API_BASE}/api/v1/books${search.toString() ? `?${search}` : ''}`;
+  const res = await fetch(url, { headers: getAuthHeaders() });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error((data as ErrorResponse).error ?? (data as ErrorResponse).message ?? 'Failed to load books');
+  return data as BooksIndexResponse;
+}
+
+export async function updateBook(id: number, attrs: Partial<Pick<Book, 'title' | 'author' | 'genre' | 'description' | 'published_at' | 'total_copies'>>): Promise<{ data: Book }> {
+  const res = await fetch(`${API_BASE}/api/v1/books/${id}`, {
+    method: 'PATCH',
+    headers: getAuthHeaders(),
+    body: JSON.stringify({ book: attrs }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = data as ErrorResponse;
+    throw new Error(err.errors?.join(', ') ?? err.error ?? err.message ?? 'Update failed');
+  }
+  return data as { data: Book };
+}
+
+export async function deleteBook(id: number): Promise<void> {
+  const res = await fetch(`${API_BASE}/api/v1/books/${id}`, {
+    method: 'DELETE',
+    headers: getAuthHeaders(),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error((data as ErrorResponse).error ?? (data as ErrorResponse).message ?? 'Delete failed');
+  }
+}
+
+// Borrowings (member)
+export interface Borrowing {
+  id: number;
+  book_id: number;
+  user_id: number;
+  borrowed_at: string;
+  due_at: string;
+  returned_at: string | null;
+}
+
+export async function getBorrowings(params?: { status?: string }): Promise<{ data: Borrowing[] }> {
+  const url = params?.status
+    ? `${API_BASE}/api/v1/borrowings?status=${encodeURIComponent(params.status)}`
+    : `${API_BASE}/api/v1/borrowings`;
+  const res = await fetch(url, { headers: getAuthHeaders() });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error((data as ErrorResponse).error ?? (data as ErrorResponse).message ?? 'Failed to load borrowings');
+  return data as { data: Borrowing[] };
+}
+
+export async function createBorrowing(bookId: number): Promise<{ data: Borrowing }> {
+  const res = await fetch(`${API_BASE}/api/v1/borrowings`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify({ borrowing: { book_id: bookId } }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = data as ErrorResponse;
+    throw new Error(err.errors?.join(', ') ?? err.error ?? err.message ?? 'Borrow failed');
+  }
+  return data as { data: Borrowing };
+}
