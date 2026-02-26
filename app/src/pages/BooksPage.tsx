@@ -5,7 +5,7 @@ import type { Book } from '../api/client';
 import { BookCardMember } from '../components/BookCardMember';
 import { BookCardLibrarian } from '../components/BookCardLibrarian';
 
-const PER_PAGE = 12;
+const PER_PAGE = 11;
 
 export function BooksPage() {
   const { user } = useAuth();
