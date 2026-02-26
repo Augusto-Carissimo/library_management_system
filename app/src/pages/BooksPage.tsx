@@ -1,31 +1,41 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { getBooks, getBorrowings } from '../api/client';
 import type { Book } from '../api/client';
 import { BookCardMember } from '../components/BookCardMember';
 import { BookCardLibrarian } from '../components/BookCardLibrarian';
 
+const PER_PAGE = 12;
+
 export function BooksPage() {
   const { user } = useAuth();
   const [books, setBooks] = useState<Book[]>([]);
+  const [meta, setMeta] = useState<{ current_page: number; total_pages: number; total: number } | null>(null);
   const [activeBookIds, setActiveBookIds] = useState<Set<number>>(new Set());
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   const isLibrarian = user?.role === 'librarian';
 
   useEffect(() => {
+    setPage(1);
+  }, [search]);
+
+  useEffect(() => {
     let cancelled = false;
     setLoading(true);
     setError('');
+    const q = search.trim() || undefined;
     Promise.all([
-      getBooks({ per_page: 100 }).then((r) => r.data),
+      getBooks({ page, per_page: PER_PAGE, q }).then((r) => ({ data: r.data, meta: r.meta })),
       isLibrarian ? Promise.resolve([]) : getBorrowings({ status: 'active' }).then((r) => r.data),
     ])
-      .then(([bookList, borrowings]) => {
+      .then(([booksResult, borrowings]) => {
         if (cancelled) return;
-        setBooks(bookList);
+        setBooks(booksResult.data);
+        setMeta(booksResult.meta);
         if (!isLibrarian) {
           const ids = new Set(borrowings.map((b) => b.book_id));
           setActiveBookIds(ids);
@@ -38,18 +48,7 @@ export function BooksPage() {
         if (!cancelled) setLoading(false);
       });
     return () => { cancelled = true; };
-  }, [isLibrarian]);
-
-  const filteredBooks = useMemo(() => {
-    if (!search.trim()) return books;
-    const q = search.trim().toLowerCase();
-    return books.filter(
-      (b) =>
-        b.title.toLowerCase().includes(q) ||
-        (b.author && b.author.toLowerCase().includes(q)) ||
-        (b.genre && b.genre.toLowerCase().includes(q))
-    );
-  }, [books, search]);
+  }, [isLibrarian, page, search]);
 
   function handleBorrowed() {
     getBorrowings({ status: 'active' })
@@ -83,7 +82,7 @@ export function BooksPage() {
         aria-label="Search books"
       />
       <div className="books-grid">
-        {filteredBooks.map((book) =>
+        {books.map((book) =>
           isLibrarian ? (
             <BookCardLibrarian
               key={book.id}
@@ -101,10 +100,38 @@ export function BooksPage() {
           )
         )}
       </div>
-      {filteredBooks.length === 0 && (
+      {books.length === 0 && (
         <p style={{ color: 'var(--text-muted)', marginTop: '1rem' }}>
           {search.trim() ? 'No books match your search.' : 'No books yet.'}
         </p>
+      )}
+      {meta && meta.total_pages > 1 && (
+        <nav className="books-pagination" aria-label="Books pagination">
+          <span className="books-pagination-info">
+            Page {meta.current_page} of {meta.total_pages}
+            {meta.total != null && ` (${meta.total} total)`}
+          </span>
+          <div className="books-pagination-buttons">
+            <button
+              type="button"
+              className="books-pagination-prev"
+              disabled={meta.current_page <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              aria-label="Previous page"
+            >
+              Previous
+            </button>
+            <button
+              type="button"
+              className="books-pagination-next"
+              disabled={meta.current_page >= meta.total_pages}
+              onClick={() => setPage((p) => Math.min(meta.total_pages, p + 1))}
+              aria-label="Next page"
+            >
+              Next
+            </button>
+          </div>
+        </nav>
       )}
     </div>
   );

@@ -233,6 +233,9 @@
 /* Books page */
 .books-page {
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   padding: 1.5rem;
   max-width: 1400px;
   margin: 0 auto;
@@ -264,6 +267,51 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   gap: 1.25rem;
+}
+
+.books-pagination {
+  margin-top: auto;
+  padding-top: 2rem;
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.books-pagination-info {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.books-pagination-buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.books-pagination-prev,
+.books-pagination-next {
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.books-pagination-prev:hover:not(:disabled),
+.books-pagination-next:hover:not(:disabled) {
+  background: var(--bg-hover);
+  border-color: var(--cta-secondary);
+}
+
+.books-pagination-prev:disabled,
+.books-pagination-next:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .book-card-wrapper {
