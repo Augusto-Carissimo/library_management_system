@@ -55,17 +55,20 @@ export function BookCardMember({ book, status, dueAt, onBorrowed }: BookCardMemb
         </div>
       </div>
       {showInfoModal && <BookInfoModal book={book} onClose={() => setShowInfoModal(false)} />}
-      {error && <p className="auth-error" style={{ margin: '0.5rem 0 0' }}>{error}</p>}
       <div className="book-card-actions">
         {status === 'borrow' ? (
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={handleBorrow}
-            disabled={loading}
-          >
-            {buttonLabel}
-          </button>
+          error ? (
+            <span className="book-card-actions-message auth-error">{error}</span>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={handleBorrow}
+              disabled={loading}
+            >
+              {buttonLabel}
+            </button>
+          )
         ) : (
           <button
             type="button"

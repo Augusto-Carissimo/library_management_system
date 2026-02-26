@@ -450,6 +450,15 @@
   padding: 0.4rem 0.75rem;
 }
 
+.book-card-actions-message {
+  flex: 1;
+  min-width: 0;
+  padding: 0.4rem 0.75rem;
+  display: flex;
+  align-items: center;
+  font-size: 0.95rem;
+}
+
 .book-card-actions .book-card-btn-overdue {
   color: var(--cta-danger);
   border-color: var(--cta-danger);
