@@ -20,5 +20,6 @@ if [ -f tmp/pids/server.pid ]; then
 fi
 
 bundle exec rake db:create db:migrate db:seed
+RAILS_ENV=test bundle exec rake db:create db:migrate
 
 exec "$@"
