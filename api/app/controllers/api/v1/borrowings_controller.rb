@@ -3,7 +3,7 @@
 module Api
   module V1
     class BorrowingsController < ApplicationController
-      before_action :authenticate_user!
+      # before_action :authenticate_user!
       before_action :ensure_member!, only: [:create]
 
       BORROWING_JSON_ATTRS = %i[id book_id user_id borrowed_at due_at returned_at].freeze

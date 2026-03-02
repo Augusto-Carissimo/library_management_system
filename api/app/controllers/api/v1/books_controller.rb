@@ -3,7 +3,7 @@
 module Api
   module V1
     class BooksController < ApplicationController
-      before_action :authenticate_user!, only: %i[create update destroy]
+      skip_before_action :authenticate_user!, only: %i[index show]
       before_action :ensure_librarian!, only: %i[create update destroy]
 
       BOOK_JSON_ATTRS = %i[id title author genre description published_at total_copies].freeze
