@@ -10,11 +10,40 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_02_23_223400) do
+ActiveRecord::Schema[7.0].define(version: 2026_02_24_183541) do
   # These are extensions that must be enabled in order to support this database
+  enable_extension "pg_trgm"
   enable_extension "pgcrypto"
   enable_extension "plpgsql"
   enable_extension "uuid-ossp"
+
+  create_table "books", force: :cascade do |t|
+    t.string "title", null: false
+    t.string "author", null: false
+    t.string "genre"
+    t.text "description"
+    t.date "published_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "total_copies", default: 0, null: false
+    t.index ["author"], name: "index_books_on_author_gin", opclass: :gin_trgm_ops, using: :gin
+    t.index ["genre"], name: "index_books_on_genre_gin", opclass: :gin_trgm_ops, using: :gin
+    t.index ["title"], name: "index_books_on_title_gin", opclass: :gin_trgm_ops, using: :gin
+  end
+
+  create_table "borrowings", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "book_id", null: false
+    t.datetime "borrowed_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
+    t.datetime "due_at", null: false
+    t.datetime "returned_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["book_id", "returned_at"], name: "index_borrowings_on_book_id_and_returned_at"
+    t.index ["book_id"], name: "index_borrowings_on_book_id"
+    t.index ["user_id", "book_id", "returned_at"], name: "index_borrowings_on_user_id_and_book_id_and_returned_at"
+    t.index ["user_id"], name: "index_borrowings_on_user_id"
+  end
 
   create_table "jwt_denylist", force: :cascade do |t|
     t.string "jti", null: false
@@ -35,4 +64,6 @@ ActiveRecord::Schema[7.0].define(version: 2026_02_23_223400) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  add_foreign_key "borrowings", "books"
+  add_foreign_key "borrowings", "users"
 end
