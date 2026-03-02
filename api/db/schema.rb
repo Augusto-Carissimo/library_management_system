@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_02_24_183541) do
+ActiveRecord::Schema[7.0].define(version: 2026_03_02_180842) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_trgm"
   enable_extension "plpgsql"
@@ -24,6 +24,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_02_24_183541) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "total_copies", default: 0, null: false
+    t.string "isbn"
     t.index ["author"], name: "index_books_on_author_gin", opclass: :gin_trgm_ops, using: :gin
     t.index ["genre"], name: "index_books_on_genre_gin", opclass: :gin_trgm_ops, using: :gin
     t.index ["title"], name: "index_books_on_title_gin", opclass: :gin_trgm_ops, using: :gin
